@@ -557,8 +557,9 @@ br.m{display:none}
 
 .tt td.on.oil{background:#3d3d3d}
 
-.news{margin-top:96px;padding-top:28px;border-top:1px solid var(--ink)}
+.news{margin:72px 0 24px;padding-top:28px;border-top:1px solid var(--ink)}
 .news.hidden{display:none}
+.news:not(.hidden)+.ov{margin-top:72px}
 .news-h{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px}
 .news-h .eng{font-size:12px;font-weight:600;letter-spacing:.2em;color:var(--gray)}
 .news-h h2{font-size:28px;font-weight:800;letter-spacing:-.03em;margin-top:4px}
@@ -571,7 +572,7 @@ br.m{display:none}
 .news-l time{display:block;font-size:12px;color:var(--gray);margin-top:12px;font-variant-numeric:tabular-nums}
 .news-l h3{font-size:16px;font-weight:600;line-height:1.5;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .news-l a:hover h3{text-decoration:underline;text-underline-offset:3px}
-@media(max-width:760px){.news{margin-top:64px}.news-h h2{font-size:22px}.news-l{grid-template-columns:1fr;gap:20px}.news-l a{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:start}.news-l time{margin-top:0}.news-l h3{font-size:15px}}
+@media(max-width:760px){.news{margin:48px 0 16px}.news:not(.hidden)+.ov{margin-top:48px}.news-h h2{font-size:22px}.news-l{grid-template-columns:1fr;gap:20px}.news-l a{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:start}.news-l time{margin-top:0}.news-l h3{font-size:15px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
@@ -627,6 +628,10 @@ br.m{display:none}
 </div>
 
 <div class="w">
+  <section class="news hidden" id="news" aria-labelledby="newsT">
+    <div class="news-h"><div><p class="eng">NEWS</p><h2 id="newsT">공방 소식</h2></div><a href="https://blog.naver.com/rea-son" target="_blank" rel="noopener">블로그에서 더 보기 →</a></div>
+    <div class="news-l" id="newsL"></div>
+  </section>
   <nav class="ov">
     <a href="#about"><span class="n">01</span><h3>About</h3><p>공방소개 · 조소·유화 · 강사소개</p><i>→</i></a>
     <a href="#class"><span class="n">02</span><h3>Class</h3><p>수업 종류 · 야간 출강 · 시간표 · 수강 안내</p><i>→</i></a>
@@ -634,10 +639,6 @@ br.m{display:none}
     <a href="#contact"><span class="n">04</span><h3>Contact</h3><p>수업 · 출강 · 제작 의뢰 문의, 오시는 길</p><i>→</i></a>
   </nav>
   <div class="home-cta"><p>수업, 출강, 제작 의뢰 문의는<br>문의하기에서 접수합니다.</p><a href="#contact-form">문의하기 →</a></div>
-  <section class="news hidden" id="news" aria-labelledby="newsT">
-    <div class="news-h"><div><p class="eng">NEWS</p><h2 id="newsT">공방 소식</h2></div><a href="https://blog.naver.com/rea-son" target="_blank" rel="noopener">블로그에서 더 보기 →</a></div>
-    <div class="news-l" id="newsL"></div>
-  </section>
 </div>
 </main>
 
