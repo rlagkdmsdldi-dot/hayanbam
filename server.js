@@ -110,6 +110,48 @@ function hit(req, b) {
 let statsDirty = false;
 setInterval(() => { if (statsDirty) { statsDirty = false; save(); } }, 30e3);
 
+// ---------- 네이버 블로그 새 글 (주 1회 자동 확인) ----------
+const BLOG_RSS = 'https://rss.blog.naver.com/rea-son.xml';
+db.blog = db.blog || { items: [], fetchedAt: null, error: null };
+function xmlText(s) {
+  return String(s || '').replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/, '$1')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').trim();
+}
+function parseRss(xml) {
+  const out = [];
+  for (const m of String(xml).matchAll(/<item>([\s\S]*?)<\/item>/g)) {
+    const get = t => { const r = new RegExp('<' + t + '>([\\s\\S]*?)<\\/' + t + '>').exec(m[1]); return r ? xmlText(r[1]) : ''; };
+    const link = get('link').split('?')[0];
+    if (!/^https:\/\/blog\.naver\.com\//.test(link)) continue;
+    const desc = get('description');
+    const img = (/<img[^>]+src=["']([^"']+)["']/i.exec(desc) || [])[1] || '';
+    const d = new Date(get('pubDate'));
+    out.push({
+      title: get('title').slice(0, 120), link,
+      date: isNaN(d) ? '' : new Date(d.getTime() + 9 * 3600e3).toISOString().slice(0, 10),
+      img: /^https:\/\/[a-z0-9.-]+\.pstatic\.net\//i.test(img) ? img : '',
+      cat: get('category').slice(0, 40)
+    });
+    if (out.length >= 12) break;
+  }
+  return out;
+}
+async function refreshBlog() {
+  try {
+    const r = await fetch(BLOG_RSS, { headers: { 'User-Agent': 'Mozilla/5.0 (hayanbam-site)' }, signal: AbortSignal.timeout(15000) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const items = parseRss(await r.text());
+    if (!items.length) throw new Error('글을 찾지 못했습니다');
+    db.blog = { items, fetchedAt: new Date().toISOString(), error: null };
+  } catch (e) {
+    db.blog.error = String(e.message || e).slice(0, 200); db.blog.triedAt = new Date().toISOString();
+  }
+  save(); return db.blog;
+}
+function blogStale() { const t = Date.parse(db.blog.fetchedAt || db.blog.triedAt || 0); return !t || Date.now() - t > 7 * 864e5; }
+setTimeout(() => { if (blogStale()) refreshBlog(); }, 5000);
+setInterval(() => { if (blogStale()) refreshBlog(); }, 6 * 3600e3);
+
 const T_SECS = ['학력', '전시', '수상', '소장', '활동', '분야'];
 if (!Array.isArray(db.teachers)) {
   db.teachers = [{
@@ -361,6 +403,7 @@ async function api(req, res, url) {
     try { hit(req, b); } catch (_) {}
     return send(res, 200, { ok: true });
   }
+  if (p === '/api/blog' && req.method === 'GET') return send(res, 200, { items: db.blog.items.slice(0, 3) });
   if (p === '/api/teachers' && req.method === 'GET') return send(res, 200, { teachers: teachersOut(false) });
 
   // 공개: 홈페이지 문의 저장
@@ -647,6 +690,12 @@ async function api(req, res, url) {
   }
 
   if (p === '/api/admin/photos' && req.method === 'GET') return send(res, 200, photosPublic());
+
+  if (p === '/api/admin/blog' && req.method === 'GET') return send(res, 200, db.blog);
+  if (p === '/api/admin/blog/refresh' && req.method === 'POST') {
+    if (limited('blog:' + ip(req), 10, 10 * 60e3)) return send(res, 429, { error: '잠시 후 다시 시도해 주세요.' });
+    return send(res, 200, await refreshBlog());
+  }
 
   // ---------- 방문 통계 ----------
   if (p === '/api/admin/stats' && req.method === 'GET') {

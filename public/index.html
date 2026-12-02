@@ -557,6 +557,21 @@ br.m{display:none}
 
 .tt td.on.oil{background:#3d3d3d}
 
+.news{margin-top:96px;padding-top:28px;border-top:1px solid var(--ink)}
+.news.hidden{display:none}
+.news-h{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px}
+.news-h .eng{font-size:12px;font-weight:600;letter-spacing:.2em;color:var(--gray)}
+.news-h h2{font-size:28px;font-weight:800;letter-spacing:-.03em;margin-top:4px}
+.news-h a{font-size:13px;font-weight:600;border-bottom:1px solid var(--ink);padding-bottom:2px;white-space:nowrap}
+.news-l{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.news-l a{display:block;color:inherit;text-decoration:none}
+.news-l .im{aspect-ratio:4/3;background:#ecebe6;overflow:hidden}
+.news-l .im img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.news-l a:hover .im img{transform:scale(1.03)}
+.news-l time{display:block;font-size:12px;color:var(--gray);margin-top:12px;font-variant-numeric:tabular-nums}
+.news-l h3{font-size:16px;font-weight:600;line-height:1.5;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.news-l a:hover h3{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){.news{margin-top:64px}.news-h h2{font-size:22px}.news-l{grid-template-columns:1fr;gap:20px}.news-l a{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:start}.news-l time{margin-top:0}.news-l h3{font-size:15px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
@@ -619,6 +634,10 @@ br.m{display:none}
     <a href="#contact"><span class="n">04</span><h3>Contact</h3><p>수업 · 출강 · 제작 의뢰 문의, 오시는 길</p><i>→</i></a>
   </nav>
   <div class="home-cta"><p>수업, 출강, 제작 의뢰 문의는<br>문의하기에서 접수합니다.</p><a href="#contact-form">문의하기 →</a></div>
+  <section class="news hidden" id="news" aria-labelledby="newsT">
+    <div class="news-h"><div><p class="eng">NEWS</p><h2 id="newsT">공방 소식</h2></div><a href="https://blog.naver.com/rea-son" target="_blank" rel="noopener">블로그에서 더 보기 →</a></div>
+    <div class="news-l" id="newsL"></div>
+  </section>
 </div>
 </main>
 
@@ -1232,6 +1251,17 @@ autoStart();
       const list=G[k]||[],g=document.querySelector(`[data-sp="${sp}"] .gal`);
       if(g&&list.length)g.innerHTML=list.map(u=>`<div class="ph photo"><img src="${u}" alt="" loading="lazy"></div>`).join('');
     });
+  }catch(_){}
+})();
+
+// ---- 네이버 블로그 새 글 (공방 소식)
+(async()=>{
+  try{
+    const r=await fetch('/api/blog');if(!r.ok)return;const L=(await r.json()).items||[];if(!L.length)return;
+    const e=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    document.getElementById('newsL').innerHTML=L.map(it=>`<a href="${e(it.link)}" target="_blank" rel="noopener"><div class="im">${it.img?`<img src="${e(it.img.replace(/type=s\d+/,'type=w2'))}" data-o="${e(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}</div><div><time>${e(it.date.replace(/-/g,'.'))}</time><h3>${e(it.title)}</h3></div></a>`).join('');
+    document.querySelectorAll('#newsL img').forEach(im=>im.addEventListener('error',()=>{if(im.dataset.o&&im.src!==im.dataset.o){im.src=im.dataset.o}else{im.remove()}}));
+    document.getElementById('news').classList.remove('hidden');
   }catch(_){}
 })();
 
